@@ -3,6 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "start": "node src/servidor-cotizaciones.js",
     "dev": "node --watch src/servidor-cotizaciones.js",

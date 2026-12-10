@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---- deps: instala node_modules (con toolchain de compilación como fallback para better-sqlite3) ----
-FROM node:20-slim AS deps
+FROM node:24-slim AS deps
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 make g++ \
     && rm -rf /var/lib/apt/lists/*
@@ -12,7 +12,7 @@ ENV PUPPETEER_SKIP_DOWNLOAD=true
 RUN npm ci --omit=dev
 
 # ---- runtime: imagen final compartida por los servicios "app" y "mailer" ----
-FROM node:20-slim AS runtime
+FROM node:24-slim AS runtime
 
 # supercronic (usado solo por el servicio "mailer"; inofensivo en el servicio "app")
 ENV SUPERCRONIC_URL=https://github.com/aptible/supercronic/releases/download/v0.2.47/supercronic-linux-amd64 \

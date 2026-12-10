@@ -88,11 +88,11 @@ jobs:
       - name: Checkout del código
         uses: actions/checkout@v4
 
-      # Node 20, el del Dockerfile. Unificar la versión es T-132.
-      - name: Preparar Node 20
+      # Node 24 LTS, el de .nvmrc y el Dockerfile (T-132).
+      - name: Preparar Node 24
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version-file: '.nvmrc'
           cache: 'npm'
 
       # Que no entre un .env, una llave ni un dato real en una plantilla. No necesita

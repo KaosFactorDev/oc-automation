@@ -223,7 +223,7 @@ docker rm -fv oc-automation-db-ci
 
 - La guarda aborta antes de escribir si `MODO_PRUEBA` no está activo, si `PGHOST` o `ERP_DB_HOST` no son `127.0.0.1` o `localhost`, si hay alguna credencial externa definida o si un `.env` en la carpeta inyectaría variables.
 - La prueba de humo no arranca si ya hay algo escuchando en `PUERTO_COTIZACIONES`, por ejemplo tu servidor de desarrollo.
-- En Windows hace falta Node 22.12 o superior: `better-sqlite3` no publica binario de Node 20 para Windows. El CI usa Node 20, el del Dockerfile.
+- Node 24 LTS, el mismo de `.nvmrc`, el Dockerfile y el CI (T-132). Con Node 20, `better-sqlite3` no tiene binario para Windows y `npm ci` falla.
 
 ### Errores de lint que ya existían
 
