@@ -63,11 +63,11 @@ enabled = true
 schema_paths = []
 
 [db.seed]
-# If enabled, seeds the database after migrations during a db reset.
-enabled = true
-# Specifies an ordered list of seed files to load during db reset.
-# Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-sql_paths = ["./seed.sql"]
+# T-134: apagado. El seed local (seeds/local-p0.sql) se aplica a mano, solo contra el Postgres de
+# docker-compose.dev.yml (ver su encabezado); `db reset` no debe cargarlo por su cuenta. Antes apuntaba
+# a ./seed.sql, que no existe.
+enabled = false
+sql_paths = []
 
 [db.network_restrictions]
 # Enable management of network restrictions.
