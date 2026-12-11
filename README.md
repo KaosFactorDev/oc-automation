@@ -250,7 +250,7 @@ Desde el **1.3 Registro OCs** una OC `aprobada` o `finalizada` se puede enviar a
 
 | Herramienta | Versión mínima | Descarga |
 |-------------|---------------|----------|
-| Node.js | 18 LTS o superior | https://nodejs.org |
+| Node.js | 24 LTS | https://nodejs.org |
 | Tailscale (opcional) | latest | https://tailscale.com/download |
 
 > Tailscale es necesario solo si se requiere acceso público desde redes externas.

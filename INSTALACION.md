@@ -46,7 +46,7 @@ Antes de comenzar, instalar en el equipo nuevo:
 - Ir a: https://nodejs.org
 - Descargar el botón verde **"LTS"** (versión estable)
 - Instalar con todas las opciones por defecto
-- Verificar: abrir CMD y escribir `node --version` → debe mostrar un número (ej. v20.x.x)
+- Verificar: abrir CMD y escribir `node --version` → debe mostrar v24 o superior (ej. v24.x.x)
 
 ### 2. Python 3
 - Ir a: https://www.python.org/downloads/
