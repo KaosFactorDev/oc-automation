@@ -1,4 +1,4 @@
-# Crontab de supercronic — reemplaza la Tarea Programada de Windows (instalar-tarea.ps1)
+# Crontab de supercronic — reemplazó la antigua Tarea Programada de Windows del modelo por equipo
 # Equivalente: Lunes a Viernes, cada 5 minutos, de 6:00am a 6:55pm.
 # La hora se evalúa en la zona horaria del contenedor (TZ=America/Bogota, ver docker-compose.yml).
 # Por defecto supercronic no solapa ejecuciones: si "node index.js" sigue corriendo cuando
