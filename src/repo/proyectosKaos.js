@@ -291,13 +291,15 @@ async function paraTesoreria() {
       ORDER BY nombre`, [ESTADO_ACTIVO]);
 }
 
-/** true si el kaos_id existe en el espejo y está activo en KAOS. */
+/**
+ * El proyecto { id, codigo } si el kaos_id existe en el espejo y está activo en
+ * KAOS; null si no. `codigo` es el project_code (KP-XXXXXX, T-151).
+ */
 async function activoParaTesoreria(kaosId) {
-  const r = await pg.one(
-    `SELECT 1 FROM erp.proyectos_kaos
+  return pg.one(
+    `SELECT kaos_id::text AS id, project_code AS codigo FROM erp.proyectos_kaos
       WHERE kaos_id::text = $1 AND estado = $2 AND eliminado_en IS NULL`,
     [String(kaosId || ''), ESTADO_ACTIVO]);
-  return !!r;
 }
 
 /**
@@ -308,7 +310,7 @@ async function deProyectoErp(codigo) {
   const limpio = String(codigo || '').trim();
   if (!limpio) return null;
   return pg.one(
-    `SELECT k.kaos_id::text AS id, k.nombre AS name, k.estado
+    `SELECT k.kaos_id::text AS id, k.nombre AS name, k.estado, k.project_code AS codigo
        FROM erp.proyectos p
        JOIN erp.proyectos_kaos k ON k.kaos_id = p.kaos_id
       WHERE erp.norm(p.codigo) = erp.norm($1)`, [limpio]);
