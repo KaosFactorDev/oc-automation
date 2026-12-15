@@ -251,12 +251,8 @@ Desde el **1.3 Registro OCs** una OC `aprobada` o `finalizada` se puede enviar a
 | Herramienta | Versión mínima | Descarga |
 |-------------|---------------|----------|
 | Node.js | 24 LTS | https://nodejs.org |
-| Tailscale (opcional) | latest | https://tailscale.com/download |
 
-> Tailscale es necesario solo si se requiere acceso público desde redes externas.
->
-> **Python ya no es un requisito.** `src/generarOC.py` quedó como código heredado y ningún
-> módulo lo invoca; el `python3` del `Dockerfile` está solo para compilar `better-sqlite3`.
+> **Python no es un requisito.** El `python3` del `Dockerfile` está solo para compilar `better-sqlite3`.
 > La generación de Excel se hace en Node con ExcelJS.
 
 ---
@@ -306,9 +302,6 @@ USUARIO_EMAIL=correo@civiltechic.com        # ← PERSONALIZAR (será admin la p
 # ── Autenticación OAuth 2.0 ──────────────────────────────────────────────────
 # Para desarrollo local:
 AUTH_REDIRECT_URI=http://localhost:3001/auth/callback
-
-# Para acceso público con Tailscale Funnel (ver sección "Acceso Público"):
-# AUTH_REDIRECT_URI=https://[HOSTNAME].[TAILNET].ts.net/auth/callback
 
 # ── IA (extracción de cotizaciones) ──────────────────────────────────────────
 GEMINI_API_KEY=<api-key>
@@ -363,7 +356,7 @@ TZ=America/Bogota
 
 ## Uso
 
-En producción no hay que ejecutar nada a mano: los dos contenedores del VPS levantan solos. Los comandos de abajo son para desarrollo local o para el modelo anterior de instalación por equipo.
+En producción no hay que ejecutar nada a mano: los dos contenedores del VPS levantan solos. Los comandos de abajo son para desarrollo local.
 
 ### Consola web
 
@@ -372,43 +365,9 @@ npm start        # consola web en http://localhost:3001
 npm run dev      # igual, con reinicio automático al editar un .js
 ```
 
-En Windows también sirve el doble clic en `iniciar-erp.bat`.
-
 > La ventana de la terminal debe permanecer abierta mientras se use la consola.
 >
 > La UI son HTML estáticos que el servidor lee del disco en cada petición: para ver un cambio en `ui/` basta recargar el navegador, sin reiniciar.
-
-### Acceso desde otros equipos / redes externas (con Tailscale)
-
-Si se requiere acceder al ERP desde otro equipo o red externa:
-
-1. **Instalar Tailscale** en el equipo servidor:
-   - Descargar desde https://tailscale.com/download/windows
-   - Instalar y iniciar sesión con cuenta Microsoft
-
-2. **Habilitar Funnel** (en PowerShell como Administrador):
-   ```
-   tailscale funnel 3001
-   ```
-
-3. **Obtener URL pública**:
-   ```
-   tailscale status
-   ```
-   Anotar la URL del equipo: `https://[HOSTNAME].[TAILNET].ts.net`
-
-4. **Actualizar .env**:
-   ```env
-   AUTH_REDIRECT_URI=https://[HOSTNAME].[TAILNET].ts.net/auth/callback
-   ```
-
-5. **Registrar en Azure AD**:
-   - Portal Azure → App registration (`oc-automation`) → Autenticación
-   - Add Redirect URI: `https://[HOSTNAME].[TAILNET].ts.net/auth/callback`
-
-6. **Reiniciar servidor** (`iniciar-erp.bat`)
-
-**Nota**: La URL es permanente — no cambia al reiniciar el servidor. Solo cambiaría si el hostname del equipo cambia.
 
 ### Procesamiento automático de correos
 
@@ -423,26 +382,6 @@ node index.js --watch    # polling continuo cada POLLING_INTERVAL_MIN
 > El procesamiento de correos **debe correr en un solo lugar**. Si se levanta en paralelo
 > (por ejemplo, el `mailer` del VPS y además un equipo local), los mismos correos se
 > procesarían dos veces.
-
-### Tarea programada de Windows *(modelo anterior)*
-
-```powershell
-# Instalar
-.\instalar-tarea.ps1
-
-# Desinstalar
-.\desinstalar-tarea.ps1
-```
-
-### Actualizar una instalación de Windows *(modelo anterior)*
-
-```bash
-# Doble clic en:
-actualizar.bat
-```
-
-El archivo `.env` y los datos locales no se modifican durante la actualización.
-En el VPS esto no aplica: ver [Actualizaciones — despliegue automático](#actualizaciones--despliegue-automático).
 
 ---
 
@@ -516,7 +455,7 @@ docker compose logs -f app      # consola web
 docker compose logs -f mailer   # procesamiento de correos
 ```
 
-Con esto el sistema queda dado de alta: ya **no** hace falta instalar Node.js, Python, `npm install`, `iniciar-erp.bat` ni `instalar-tarea.ps1` en el VPS — todo vive dentro de los contenedores. Esos pasos (documentados en `INSTALACION.md`) solo aplican al modelo anterior de instalación local por equipo.
+Con esto el sistema queda dado de alta: no hace falta instalar Node.js ni correr `npm install` en el VPS: todo vive dentro de los contenedores.
 
 El directorio `data/` (el SQLite con las sesiones y el mapeo de tesorería) se
 monta directo desde la carpeta del proyecto en el VPS (bind mount, no un volumen
@@ -680,7 +619,6 @@ oc-automation/
 │   ├── requerimientoTemplate.js      ← HTML del requerimiento para su PDF de respaldo
 │   ├── pdfGenerator.js               ← HTML → PDF con Puppeteer / Chromium
 │   ├── rotar-logs.js                 ← Rotación de archivos de log
-│   ├── generarOC.py                  ← (heredado, sin uso — ningún módulo lo invoca)
 │   └── scripts/                      ← Utilidades de una sola ejecución (ver más abajo)
 │
 ├── ui/
@@ -694,10 +632,11 @@ oc-automation/
     └── CT-ADMIN-FO-002_...xlsx       ← Formato de solicitud de requerimiento
 ```
 
-En la raíz quedan además los archivos del modelo anterior de instalación local por equipo
-(`iniciar-erp.bat`, `actualizar.bat`, `instalar-tarea.ps1`, `desinstalar-tarea.ps1`,
-`iniciar-erp-tray.ps1`). Siguen sirviendo para levantar el ERP en un Windows, pero en
-producción ya no se usan: todo corre en el VPS.
+El modelo anterior de instalación por equipo en Windows se retiró: los lanzadores
+(`iniciar-erp.bat`, `iniciar-erp.vbs`, `iniciar-erp-tray.ps1`, `ejecutar.bat`), la
+actualización desde OneDrive (`actualizar.bat`, `excluir-actualizar.txt`), la Tarea
+Programada (`instalar-tarea.ps1`, `desinstalar-tarea.ps1`) y `src/generarOC.py`, que ningún
+módulo invocaba. Todo corre en el VPS; el historial de git los conserva.
 
 ### Scripts (`src/scripts/`)
 
@@ -735,11 +674,9 @@ Postgres intacto.
 | "AADSTS500113" (login falla) | AUTH_REDIRECT_URI no registrada en Azure AD | Registrar la URL en Azure portal → App → Autenticación |
 | "Pantalla de login infinita" | Usuario no aprobado aún | Administrador debe aprobar usuario en Configuración |
 | "Sesión expirada" | Cookie expiró después de 8h | Hacer logout y login de nuevo |
-| La página no carga | Consola CMD cerrada | Volver a ejecutar `iniciar-erp.bat` |
+| La página no carga | El servidor local no está corriendo | Volver a ejecutar `npm start` (en el VPS: `docker compose ps` y `docker compose logs app`) |
 | Los datos no aparecen | La base no está arriba o la app no la alcanza | `docker compose ps` y `docker compose logs app`; ver [operación](docs/operacion-base-de-datos.md) |
 | "permission denied for table" | El rol `erp_app` perdió los permisos del esquema | Reaplicar los `GRANT` de la migración `20260828120500` (pasa al recrear el esquema: se van con él) |
-| Tailscale Funnel no funciona | Tailscale servicio no activo | Instalar Tailscale o reiniciar el servicio |
-| URL de Tailscale cambia | Hostname cambió | Actualizar Azure AD y .env con nueva URL |
 | No aparece la columna "Tesorería" en 1.3 | Falta alguna variable `TESORERIA_*` | Completar el `.env` y verificar con `node src/scripts/verificar-tesoreria.js` |
 | Falla la extracción con IA | Todos los modelos de Gemini fallaron (cuota del día, key inválida, Google caído) | Buscar `[geminiClient]` y `[geminiModelos]` en el log: dice qué modelo falló y por qué. El modelo no se elige en el `.env` |
 | Una salida de almacén no descuenta stock | El documento sigue en borrador | Aprobar el documento en 1.6 Inventarios |
