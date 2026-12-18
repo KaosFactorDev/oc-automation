@@ -194,6 +194,7 @@ Content-Type: application/json
 | `origenSolicitadoPor` | string ≤200 | sí | `creado_por`, `aprobado_por`, `origen_solicitado_por` | Correo de la persona de RRHH que pidió la orden. Ver §6.4 |
 | `origenSolicitadoPorNombre` | string ≤200 | sí | `origen_solicitado_por_nombre` | Su nombre, para saber a quién llamar |
 | `proyectoKaosId` | uuid | sí | `proyecto_id` | Se busca en `erp.proyectos.kaos_id`. Si no está, `422`; si la obra está inactiva, `409`. **Nunca se resuelve por nombre** |
+| `proyectoKaosCodigo` | string | no | — | T-151: el `project_code` (`KP-XXXXXX`) que KAOS manda al lado del UUID (ADR-001). Hoy el ERP no lo lee: ya tiene `erp.proyectos.kaos_code`. Nunca reemplaza a `proyectoKaosId` |
 | `proveedorNit` | string, solo dígitos | sí | `proveedor_nit` | KAOS lo manda normalizado; el ERP lo vuelve a pasar por `erp.norm_nit` (§8) |
 | `proveedorNombre` | string ≤255 | sí | — | Solo se usa si el proveedor no existe en el ERP |
 | `cotizacionReferencia` | string ≤100 | sí | `oferta_economica_ref` | Cómo llamó la IPS a su cotización |

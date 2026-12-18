@@ -154,7 +154,8 @@ async function probarLogin() {
  * El NIT se manda tal como está en la OC — la Edge Function lo normaliza
  * (quita puntos/espacios y descarta el dígito de verificación).
  *
- * @param {object} payload {proyecto_id, nombre, nit, concepto, total, orden_compra, solicitado_por}
+ * @param {object} payload {proyecto_id, project_code?, nombre, nit, concepto, total, orden_compra, solicitado_por}
+ *   (project_code: KP-XXXXXX del proyecto, al lado del UUID — T-151; ver solicitudTesoreria.js)
  * @returns {Promise<{id, egreso_id, estado, duplicado, mes?, orden_compra?}>}
  * @throws {Error} con .status y, en 422, .detalles
  */

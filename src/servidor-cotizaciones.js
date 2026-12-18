@@ -40,6 +40,7 @@ const localDb          = require('./db');
 const auth             = require('./authService');
 const pdfGenerator     = require('./pdfGenerator');
 const tesoreria        = require('./tesoreriaClient');
+const { camposProyecto, nuevaSolicitud } = require('./solicitudTesoreria');
 const apiRrhh          = require('./apiRrhh');
 const apiKaosConnect   = require('./apiKaosConnect');
 const pg               = require('./pg');
@@ -2745,8 +2746,9 @@ const servidor = http.createServer(async (req, res) => {
         const proyectoId = String(body.proyecto_id || '').trim();
         const concepto   = String(body.concepto    || '').trim();
         const detalles = [];
+        const proyecto = proyectoId ? await repoProyectosKaos.activoParaTesoreria(proyectoId) : null;
         if (!proyectoId) detalles.push('Falta el proyecto');
-        else if (!(await repoProyectosKaos.activoParaTesoreria(proyectoId))) {
+        else if (!proyecto) {
           detalles.push('Ese proyecto no está activo en KAOS: solo se puede consultar como historial. Reactívalo en KAOS para cargarle un pago.');
         }
         if (!concepto)   detalles.push('Falta el concepto');
@@ -2756,16 +2758,10 @@ const servidor = http.createServer(async (req, res) => {
 
         // El NIT va tal cual: la Edge Function lo normaliza (quita puntos y
         // descarta el dígito de verificación). Normalizarlo acá también crearía
-        // dos verdades sobre el mismo dato.
-        const resultado = await tesoreria.crearSolicitud({
-          proyecto_id:    proyectoId,
-          nombre:         String(oc.proveedorNombre || '').trim(),
-          nit:            String(oc.proveedorNit    || '').trim(),
-          concepto,
-          total:          Number(oc.total),
-          orden_compra:   numeroOC,
-          solicitado_por: req._sesion?.email || undefined,
-        });
+        // dos verdades sobre el mismo dato. T-151: project_code va al lado del UUID.
+        const resultado = await tesoreria.crearSolicitud(nuevaSolicitud({
+          proyecto, oc, concepto, numeroOC, solicitadoPor: req._sesion?.email,
+        }));
 
         // De acá en adelante la solicitud YA existe en tesorería. Nada que falle
         // debe tumbar la respuesta: perder el egreso_id de vista es menos grave
@@ -3969,7 +3965,7 @@ FORMATO:
               total: Number(doc.total),
               nit: doc.proveedorNit,
               nombre: doc.proveedorNombre,
-              ...(kaos ? { proyecto_id: kaos.id } : {}),
+              ...camposProyecto(kaos),
               motivo: `Orden corregida en el ERP: ${plan.motivo}`,
               solicitado_por: quien.usuario,
             });
